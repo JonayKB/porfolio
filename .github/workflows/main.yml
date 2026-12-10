@@ -1,20 +1,39 @@
+name: Deploy portfolio
+
+# Antes: ssh con contraseña a serverkb, git pull + npm run build en el servidor.
+# Ahora: compila en GitHub y manda solo dist/ al VPS (/var/www/me), que la cambia
+# de golpe. Las URLs de actualizaciones (/update, /launcher, /modpacks) no se tocan:
+# viven en otras carpetas del VPS.
+
 on:
   push:
     branches: [ "main" ]
-jobs:
-    deploy:
-        runs-on: ubuntu-latest
+  workflow_dispatch:
 
-        steps:
-        - name: Deploy to Remote Server
-          uses: appleboy/ssh-action@v0.1.7
-          with:
-            host: ${{ vars.SSH_HOST }} 
-            username: ${{ vars.SSH_USER }}
-            password: ${{ secrets.SSH_PASSWORD }}
-            port: 6454
-            script: |
-                cd porfolio/
-                git pull
-                npm ci
-                npm run build
+concurrency:
+  group: deploy-portfolio
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Clave SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_DEPLOY_KEY }}" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Desplegar en me.jonaykb.com
+        run: tar -C dist -cf - . | ssh -i ~/.ssh/deploy deploy@${{ vars.VPS_HOST }} static me

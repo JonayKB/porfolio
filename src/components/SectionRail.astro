@@ -1,0 +1,161 @@
+---
+import en from "../i18n/en";
+
+const stops = [
+    { id: "start", key: "nav_start" },
+    { id: "projects", key: "nav_projects" },
+    { id: "skills", key: "menu_skills" },
+    { id: "experience", key: "menu_experience" },
+    { id: "education", key: "menu_education" },
+    { id: "wakatime", key: "menu_wakatime" },
+    { id: "contact", key: "menu_contact" },
+] as const;
+---
+
+<nav id="rail" aria-label="Sections" class="fixed left-6 top-1/2 z-[90] hidden -translate-y-1/2 lg:block">
+    <span class="rail-track" aria-hidden="true"><span id="rail-fill"></span></span>
+    <ol class="relative flex flex-col gap-3">
+        {
+            stops.map((stop) => (
+                <li>
+                    <a href={`#${stop.id}`} class="rail-stop" data-rail={stop.id}>
+                        <span class="rail-node" />
+                        <span class="rail-label" data-i18n={stop.key}>{en[stop.key]}</span>
+                    </a>
+                </li>
+            ))
+        }
+    </ol>
+</nav>
+
+<style>
+    #rail {
+        --rail: var(--ink-3);
+        --rail-active: var(--accent-ink);
+    }
+
+    /* Sobre las imágenes de proyectos el carril siempre va en claro */
+    #rail.on-image {
+        --rail: rgb(255 255 255 / 0.6);
+        --rail-active: #fff;
+    }
+
+    .rail-track {
+        position: absolute;
+        top: 12px;
+        bottom: 12px;
+        left: 11px;
+        width: 2px;
+        background: color-mix(in srgb, var(--rail) 30%, transparent);
+    }
+
+    #rail-fill {
+        display: block;
+        height: 100%;
+        background: var(--rail-active);
+        transform: scaleY(0);
+        transform-origin: top;
+    }
+
+    .rail-stop {
+        display: flex;
+        align-items: center;
+        width: 24px;
+        height: 24px;
+        white-space: nowrap;
+    }
+
+    .rail-node {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        margin-left: 8px;
+        border: 2px solid var(--rail);
+        border-radius: 50%;
+        background: var(--canvas);
+        transition:
+            background-color 160ms var(--ease),
+            border-color 160ms var(--ease),
+            transform 300ms var(--ease);
+    }
+
+    .rail-label {
+        margin-left: 12px;
+        font-family: theme("fontFamily.mono");
+        font-size: 12px;
+        color: var(--rail-active);
+        opacity: 0;
+        transform: translateX(-4px);
+        pointer-events: none;
+        transition:
+            opacity 160ms var(--ease),
+            transform 160ms var(--ease);
+    }
+
+    .rail-stop:hover .rail-label,
+    .rail-stop:focus-visible .rail-label {
+        opacity: 1;
+        transform: none;
+    }
+
+    .rail-stop.is-passed .rail-node,
+    .rail-stop.is-current .rail-node {
+        border-color: var(--rail-active);
+    }
+
+    .rail-stop.is-current .rail-node {
+        background: var(--rail-active);
+        transform: scale(1.25);
+    }
+</style>
+
+<script>
+    const root = document.getElementById("scroll-root");
+    const fill = document.getElementById("rail-fill");
+    const rail = document.getElementById("rail");
+    const stops = [...document.querySelectorAll<HTMLAnchorElement>("[data-rail]")];
+    const sections = stops
+        .map((s) => document.getElementById(s.dataset.rail!))
+        .filter((s): s is HTMLElement => Boolean(s));
+
+    // Cualquier enlace interno viaja suave dentro de #scroll-root
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+        link.addEventListener("click", (e) => {
+            const target = document.querySelector<HTMLElement>(link.hash);
+            if (!target || !root) return;
+            e.preventDefault();
+            const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            root.scrollTo({ top: target.offsetTop, behavior: reduce ? "auto" : "smooth" });
+            history.replaceState(null, "", link.hash);
+        });
+    });
+
+    let queued = false;
+    const update = () => {
+        queued = false;
+        if (!root) return;
+        const middle = root.scrollTop + root.clientHeight / 2;
+        let index = 0;
+        sections.forEach((s, i) => {
+            if (s.offsetTop <= middle) index = i;
+        });
+        const max = root.scrollHeight - root.clientHeight;
+        if (fill) fill.style.transform = `scaleY(${max > 0 ? root.scrollTop / max : 0})`;
+        stops.forEach((stop, i) => {
+            stop.classList.toggle("is-current", i === index);
+            stop.classList.toggle("is-passed", i < index);
+        });
+        rail?.classList.toggle("on-image", sections[index]?.id === "projects");
+    };
+
+    root?.addEventListener(
+        "scroll",
+        () => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(update);
+        },
+        { passive: true },
+    );
+    update();
+</script>
