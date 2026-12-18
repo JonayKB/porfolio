@@ -12,6 +12,10 @@ name: Deploy portfolio
 on:
   push:
     branches: [ "main" ]
+  # Recompila cada día para refrescar las estadísticas de WakaTime, que se piden al compilar.
+  # 04:17 UTC: fuera de la hora en punto (cuando GitHub va más cargado) y de madrugada en Canarias.
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 concurrency:
