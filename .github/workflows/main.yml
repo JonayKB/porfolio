@@ -1,9 +1,13 @@
 name: Deploy portfolio
 
-# Antes: ssh con contraseña a serverkb, git pull + npm run build en el servidor.
-# Ahora: compila en GitHub y manda solo dist/ al VPS (/var/www/me), que la cambia
+# Compila en GitHub y manda solo dist/ al VPS (/var/www/me), que la cambia
 # de golpe. Las URLs de actualizaciones (/update, /launcher, /modpacks) no se tocan:
 # viven en otras carpetas del VPS.
+#
+# El SSH del VPS solo escucha dentro de la WireGuard: el job levanta el túnel con
+# .github/actions/vps-connect (la misma que KB-Slot-Engine) y despliega por él.
+# Necesita: secrets WG_CONFIG, VPS_DEPLOY_KEY, VPS_KNOWN_HOSTS (con la IP de la
+# WireGuard) y la variable VPS_HOST con la IP del VPS dentro del túnel (10.8.0.1).
 
 on:
   push:
@@ -28,12 +32,16 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      - name: Clave SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_DEPLOY_KEY }}" > ~/.ssh/deploy
-          chmod 600 ~/.ssh/deploy
-          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Comprobar que hay web
+        run: test -f dist/index.html || { echo "::error::El build no ha generado dist/index.html"; exit 1; }
+
+      - name: Conectar al VPS (WireGuard + clave SSH)
+        uses: ./.github/actions/vps-connect
+        with:
+          wg-config: ${{ secrets.WG_CONFIG }}
+          ssh-key: ${{ secrets.VPS_DEPLOY_KEY }}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+          host: ${{ vars.VPS_HOST }}
 
       - name: Desplegar en me.jonaykb.com
         run: tar -C dist -cf - . | ssh -i ~/.ssh/deploy deploy@${{ vars.VPS_HOST }} static me
