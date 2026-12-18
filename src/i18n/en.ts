@@ -51,6 +51,8 @@ export default {
   stats_mastered: "Mastered Stack",
   stats_status: "Status",
   stats_engine: "WakaTime Engine",
+  stats_daily: "Hours per day",
+  stats_other: "Other",
   stats_top_languages: "Top Languages",
   stats_all_time_button: "All Time",
   stats_week_button: "7 Days",

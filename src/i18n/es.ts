@@ -48,6 +48,8 @@ export default {
   stats_mastered: "Stack Dominado",
   stats_status: "Estado",
   stats_engine: "Motor de WakaTime",
+  stats_daily: "Horas por día",
+  stats_other: "Otros",
   stats_top_languages: "Principales Lenguajes",
   stats_all_time_button: "Tiempo Total",
   stats_week_button: "7 Días",
