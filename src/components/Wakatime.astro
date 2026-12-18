@@ -11,6 +11,49 @@ type WakaTimeStats = {
   total: number;
 };
 
+type WakaTimeSummaries = {
+  cumulative_total: { seconds: number; text: string };
+  data: Array<{ languages: Array<{ name: string; total_seconds: number }> }>;
+};
+
+// Suma los lenguajes de cada día y saca su porcentaje sobre el total de la semana.
+function summariesToStats(summaries: WakaTimeSummaries): WakaTimeStats {
+  const seconds = new Map<string, number>();
+  for (const day of summaries.data) {
+    for (const lang of day.languages) {
+      seconds.set(lang.name, (seconds.get(lang.name) ?? 0) + lang.total_seconds);
+    }
+  }
+  const total = summaries.cumulative_total.seconds;
+  const languages = [...seconds]
+    .filter(([name]) => name !== "Other")
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, secs]) => ({
+      name,
+      percent: total ? Math.round((secs / total) * 10000) / 100 : 0,
+    }));
+  const text = summaries.cumulative_total.text || "0 secs";
+  return {
+    languages,
+    human_readable_total: text,
+    human_readable_total_including_other_language: text,
+    total,
+  };
+}
+
+// WakaTime a veces corta la conexión: se reintenta antes de dar la sección por perdida.
+async function fetchWithRetry(url: string, init: RequestInit, tries = 4): Promise<Response> {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
+      if (res.ok || i >= tries || res.status < 500) return res;
+    } catch (e) {
+      if (i >= tries) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 2000 * i));
+  }
+}
+
 let stats7Days: WakaTimeStats | null = null;
 let statsAllTime: WakaTimeStats | null = null;
 
@@ -21,11 +64,13 @@ try {
 
   const headers = { Authorization: `Bearer ${WAKA_TOKEN}` };
 
+  // Los 7 días salen de los datos por días (summaries), que WakaTime tiene al momento.
+  // El resumen stats/last_7_days solo se recalcula una vez al día y puede ir por detrás.
   const [res7, resAll] = await Promise.all([
-    fetch("https://wakatime.com/api/v1/users/current/stats/last_7_days", {
+    fetchWithRetry("https://wakatime.com/api/v1/users/current/summaries?range=last_7_days", {
       headers,
     }),
-    fetch("https://wakatime.com/api/v1/users/current/stats/all_time", {
+    fetchWithRetry("https://wakatime.com/api/v1/users/current/stats/all_time", {
       headers,
     }),
   ]);
@@ -35,9 +80,11 @@ try {
   }
 
   const [data7, dataAll] = await Promise.all([res7.json(), resAll.json()]);
-  stats7Days = data7.data;
+  stats7Days = summariesToStats(data7);
   statsAllTime = dataAll.data;
 } catch (e) {
+  // En GitHub Actions se para el despliegue: mejor dejar la web anterior que publicarla sin datos.
+  if (process.env.CI) throw e;
   console.error(e);
 }
 ---
