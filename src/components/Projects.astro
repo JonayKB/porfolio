@@ -1,92 +1,377 @@
+---
+// Proyectos agrupados por zonas. El carrusel recorre todas las zonas en orden
+// (Apps → Mods → Herramientas → Juegos); las pestañas saltan a cada zona.
+// Para añadir un proyecto: una entrada aquí y sus claves p_<id>_desc /
+// p_<id>_btn en src/i18n/es.ts y en.ts.
+type Category = "apps" | "mods" | "tools" | "games";
+
+interface Project {
+    id: string;
+    cat: Category;
+    title: string;
+    subtitle: string;
+    /** Clases del subtítulo (degradado o color sólido) */
+    accent: string;
+    /** Clases del botón principal */
+    button: string;
+    /** Fondo: imagen y capa de color encima (o solo la capa) */
+    bgImage?: string;
+    bgImageClass?: string;
+    bgOverlay: string;
+    tech: string;
+    /** Sin url, el botón se muestra como etiqueta (p. ej. "En desarrollo") */
+    url?: string;
+    descEs: string;
+    btnEs: string;
+    /** El título y subtítulo cambian con el idioma (p_<id>_title / _subtitle) */
+    translateTitle?: boolean;
+}
+
+const ghost = "border-white/20 bg-white/5 hover:bg-white hover:text-black";
+const modButton =
+    "border-emerald-400/40 bg-emerald-400/10 hover:bg-emerald-500";
+const modOverlay =
+    "bg-gradient-to-b from-black/85 via-black/60 to-black/85";
+const modAccent =
+    "bg-clip-text text-transparent bg-gradient-to-r from-lime-300 to-emerald-500";
+
+const projects: Project[] = [
+    // ---------- Apps y Web ----------
+    {
+        id: "slot_engine",
+        cat: "apps",
+        title: "KB",
+        subtitle: "Slot Engine",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-[#ff4d5e] to-[#E8192C]",
+        button: "border-[#E8192C]/40 bg-[#E8192C]/10 hover:bg-[#E8192C]",
+        bgImage: "assets/img/project-slot-engine-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-[#2a0a0e]/90 via-black/65 to-black/85",
+        tech: "Spring Boot · ESP32 · React",
+        url: "https://slot-engine.jonaykb.com",
+        descEs: "Monitoreo automático de tus rallies de slot en tiempo real: gestiona coches, pilotos y tiempos, y consulta la clasificación al instante, todo en una sola aplicación.",
+        btnEs: "Ver Web",
+    },
+    {
+        id: "launcher",
+        cat: "apps",
+        title: "KB",
+        subtitle: "MC Launcher",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-rose-700",
+        button: "border-red-500/40 bg-red-500/10 hover:bg-red-500",
+        bgImage: "assets/img/project-launcher-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-black/85 via-black/65 to-black/85",
+        tech: "Tauri · Rust · React",
+        url: "https://kb-launcher.jonaykb.com",
+        descEs: "Launcher de Minecraft con integración de cuenta Microsoft e instalación automática de modpacks.",
+        btnEs: "Ver Web",
+    },
+    {
+        id: "account_reader",
+        cat: "apps",
+        title: "Account",
+        subtitle: "Reader",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-orange-500",
+        button: "border-amber-400/40 bg-amber-400/10 hover:bg-amber-500",
+        bgImage: "assets/img/project-account-reader-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-black/90 via-black/70 to-[#2a1a05]/85",
+        tech: "React · TypeScript · PWA",
+        url: "https://riot.jonaykb.com",
+        descEs: "Visor del export de datos de tu cuenta de Riot Games: chats, compras, sanciones y más. Todo se procesa en tu navegador, sin subir nada.",
+        btnEs: "Ver Web",
+    },
+    {
+        id: "teeth",
+        cat: "apps",
+        title: "KB",
+        subtitle: "Teeth",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 to-teal-500",
+        button: "border-teal-400/40 bg-teal-400/10 hover:bg-teal-500",
+        bgImage: "assets/img/project-teeth-bg.webp",
+        bgOverlay: "bg-gradient-to-b from-black/90 via-black/75 to-black/90",
+        tech: "Android · Kotlin · Compose",
+        url: "https://teeth.jonaykb.com",
+        descEs: "App Android que te recuerda lavarte los dientes dos veces al día, aunque cada día te levantes a una hora distinta.",
+        btnEs: "Ver Web",
+    },
+    {
+        id: "localshop",
+        cat: "apps",
+        title: "Local",
+        subtitle: "ShopSystem",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-500",
+        button: ghost,
+        bgImage: "assets/img/project-localshop-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-black/90 via-black/80 to-indigo-950/90",
+        tech: "Spring Boot · Docker",
+        url: "https://github.com/JonayKB/LocalShopSystemV2",
+        descEs: "Punto de venta y gestión para tiendas locales: caja con lector de códigos de barras, tickets, inventario y análisis de ventas.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "routine_fights",
+        cat: "apps",
+        title: "Routine",
+        subtitle: "Fights",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-orange-500",
+        button: ghost,
+        bgImage: "assets/img/project-routine-fights-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-black/90 via-black/80 to-[#2a0f05]/90",
+        tech: "Spring Boot · React Native",
+        url: "https://github.com/JonayKB/Routine-Fights",
+        descEs: "Plataforma competitiva para gamificar tus rutinas diarias y convertirlas en desafíos épicos.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "moviesxmovies",
+        cat: "apps",
+        title: "Movies",
+        subtitle: "X Movies",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-fuchsia-500",
+        button: "border-violet-500/40 bg-violet-500/10 hover:bg-violet-500",
+        bgImage: "assets/img/project-moviesxmovies-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-black/90 via-black/80 to-violet-950/90",
+        tech: "Vue 3 · TypeScript · PrimeVue",
+        url: "https://github.com/moviesxmovies/MoviesXMoviesFrontend",
+        descEs: "Red social de cine: valora y reseña películas, crea listas y sigue a otros usuarios, en cuatro idiomas.",
+        btnEs: "Ver Repositorio",
+    },
+
+    // ---------- Mods (Forge 1.20.1) ----------
+    {
+        id: "mod_easy_restart",
+        cat: "mods",
+        title: "Easy",
+        subtitle: "Restart",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-easy-restart-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · Cron",
+        url: "https://github.com/JonayKB/Easy-Restart",
+        descEs: "Reinicios del servidor programados con cron, con avisos y cuenta atrás para los jugadores y relanzamiento automático.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_spark_rest",
+        cat: "mods",
+        title: "Spark",
+        subtitle: "REST",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-spark-rest-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · Spark · REST API",
+        url: "https://github.com/JonayKB/Spark-REST",
+        descEs: "Expone por una API REST las métricas del profiler Spark (TPS, MSPT, CPU) para verlas en paneles externos.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_dynamic_performance",
+        cat: "mods",
+        title: "Dynamic",
+        subtitle: "Performance",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-dynamic-performance-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · Server-side",
+        url: "https://github.com/JonayKB/kb_dynamic_performance",
+        descEs: "Ajusta la distancia de visión, la de simulación y el límite de mobs según el MSPT para que el servidor no se arrastre.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_bluemap_claims",
+        cat: "mods",
+        title: "BlueMap",
+        subtitle: "Claims",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-bluemap-claims-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · BlueMap · OPaC",
+        url: "https://github.com/JonayKB/kb_bluemap_claims",
+        descEs: "Dibuja en el mapa web de BlueMap los claims de Open Parties and Claims, con su nombre, color y dueño, al momento.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_discord_auth",
+        cat: "mods",
+        title: "Discord",
+        subtitle: "Auth",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-discord-auth-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · OAuth2",
+        url: "https://github.com/JonayKB/kb_discord_auth",
+        descEs: "Obliga a iniciar sesión con Discord (OAuth2) al entrar al servidor; funciona también en servidores no premium.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_moderation",
+        cat: "mods",
+        title: "KB",
+        subtitle: "Moderation",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-moderation-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · Client + Server",
+        url: "https://github.com/JonayKB/kb_moderation",
+        descEs: "Panel de moderación dentro del juego: avisos, silencios, expulsiones y baneos que se aplican también a la cuenta de Discord.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_whitelist",
+        cat: "mods",
+        title: "KB",
+        subtitle: "Whitelist",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-whitelist-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · Offline mode",
+        url: "https://github.com/JonayKB/kb_whitelist",
+        descEs: "Sustituye el /whitelist de vanilla para que funcione en servidores offline, generando el UUID como lo hace Minecraft.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_load_test",
+        cat: "mods",
+        title: "Load",
+        subtitle: "Test",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-load-test-bg.webp",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · Benchmarking",
+        url: "https://github.com/JonayKB/kb_load_test",
+        descEs: "Pruebas de carga con bots que se comportan como jugadores y un informe de MSPT, chunks, entidades y memoria.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "mod_tab",
+        cat: "mods",
+        title: "KB",
+        subtitle: "Tab",
+        accent: modAccent,
+        button: modButton,
+        bgImage: "assets/img/mod-tab-bg.webp",
+        bgImageClass: "blur-[2px]",
+        bgOverlay: modOverlay,
+        tech: "Forge 1.20.1 · Server-side",
+        url: "https://github.com/JonayKB/kb_tab",
+        descEs: "Tab personalizado del servidor con cabecera animada y las estadísticas de cada jugador: tiempo jugado, muertes y mobs.",
+        btnEs: "Ver Repositorio",
+    },
+
+    // ---------- Bots y Herramientas ----------
+    {
+        id: "discord_bot",
+        cat: "tools",
+        title: "KB",
+        subtitle: "Discord Bot",
+        accent: "text-indigo-400",
+        button: "border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500",
+        bgImage: "assets/img/project-discord-bot-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-black/90 via-black/75 to-indigo-950/85",
+        tech: "TypeScript · discord.js",
+        url: "https://github.com/JonayKB/KB_Discord_Bot",
+        descEs: "Bot modular con panel web: mensajes programados, bandeja de MD, confirmaciones para eventos y estado en directo de los servidores de juego.",
+        btnEs: "Ver Repositorio",
+    },
+    {
+        id: "ddns",
+        cat: "tools",
+        title: "Dynamic",
+        subtitle: "DNS",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-amber-500",
+        button: "border-orange-500/40 bg-orange-500/10 hover:bg-orange-500",
+        bgImage: "assets/img/project-ddns-bg.webp",
+        bgOverlay: "bg-gradient-to-br from-black/90 via-black/80 to-[#2a1405]/90",
+        tech: "Rust · Axum · Cloudflare",
+        url: "https://github.com/JonayKB/DynamicDNS",
+        descEs: "Servicio en Rust que mantiene al día los registros DNS de Cloudflare cuando cambia la IP de casa, con panel web para gestionarlos.",
+        btnEs: "Ver Repositorio",
+    },
+
+    // ---------- Juegos ----------
+    {
+        id: "magnate",
+        cat: "games",
+        title: "Magnate de",
+        subtitle: "las Leyendas",
+        accent: "bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-yellow-600",
+        button: "border-amber-400/40 bg-amber-400/10",
+        bgImage: "assets/img/project-magnate-bg.webp",
+        bgOverlay: "bg-gradient-to-b from-black/80 via-black/55 to-[#1f1405]/90",
+        tech: "Roblox · Luau",
+        translateTitle: true,
+        descEs: "Tycoon en Roblox inspirado en League of Legends: sube pisos con granjas y torretas, combate con campeones al estilo LoL y asciende para multiplicar tu oro.",
+        btnEs: "En desarrollo",
+    },
+];
+
+const categories: { id: Category; labelEs: string }[] = [
+    { id: "apps", labelEs: "Apps y Web" },
+    { id: "mods", labelEs: "Mods" },
+    { id: "tools", labelEs: "Bots y Herramientas" },
+    { id: "games", labelEs: "Juegos" },
+];
+
+const counts = Object.fromEntries(
+    categories.map((c) => [c.id, projects.filter((p) => p.cat === c.id).length]),
+);
+---
+
 <section
     class="snap-start h-[100dvh] w-full relative overflow-hidden bg-[#030303]"
     id="projects"
     style="touch-action: pan-y;"
 >
     <div class="absolute inset-0 z-0 pointer-events-none">
+        {
+            projects.map((p, i) => (
+                <div
+                    class={`absolute inset-0 transition-all duration-1000 project-bg ${i === 0 ? "opacity-100 scale-100" : "opacity-0 scale-110"}`}
+                >
+                    {p.bgImage && (
+                        <img
+                            alt=""
+                            src={i === 0 ? p.bgImage : undefined}
+                            data-src={p.bgImage}
+                            decoding="async"
+                            class={`w-full h-full object-cover ${p.bgImageClass ?? ""}`}
+                        />
+                    )}
+                    <div class={`absolute inset-0 ${p.bgOverlay}`} />
+                </div>
+            ))
+        }
+    </div>
+
+    <!-- Pestañas: marcan la zona actual y saltan a su primer proyecto -->
+    <div
+        class="absolute z-30 left-1/2 -translate-x-1/2 top-24 lg:top-8 w-full max-w-[100vw] px-4 flex justify-center"
+    >
         <div
-            class="absolute inset-0 transition-all duration-1000 opacity-100 scale-100 project-bg"
-            id="bg-project-5"
+            id="project-tabs"
+            aria-label="Categorías de proyectos"
+            class="flex gap-1 p-1 rounded-full border border-white/10 bg-black/40 backdrop-blur-xl overflow-x-auto no-scrollbar max-w-full"
         >
-            <img
-                alt="KB Slot Engine Background"
-                src="assets/img/project-5-bg.webp"
-                class="w-full h-full object-cover"
-            />
-            <div
-                class="absolute inset-0 bg-gradient-to-br from-[#2a0a0e]/90 via-black/50 to-black/80"
-            >
-            </div>
-        </div>
-        <div
-            class="absolute inset-0 transition-all duration-1000 opacity-0 scale-110 project-bg"
-            id="bg-project-1"
-        >
-            <img
-                alt="Project 1 Background"
-                src="assets/img/project-1-bg.webp"
-                class="w-full h-full object-cover grayscale-[20%]"
-            />
-            <div
-                class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black/80"
-            >
-            </div>
-        </div>
-        <div
-            class="absolute inset-0 transition-all duration-1000 opacity-0 scale-110 project-bg"
-            id="bg-project-6"
-        >
-            <img
-                alt="Project 6 Background"
-                src="assets/img/project-6-bg.webp"
-                class="w-full h-full object-cover"
-            />
-            <div
-                class="absolute inset-0 bg-gradient-to-br from-emerald-950/80 via-black/50 to-black/80"
-            >
-            </div>
-        </div>
-        <div
-            class="absolute inset-0 transition-all duration-1000 opacity-0 scale-110 project-bg"
-            id="bg-project-2"
-        >
-            <img
-                alt="Project 2 Background"
-                src="assets/img/project-2-bg.webp"
-                class="w-full h-full object-cover"
-            />
-            <div
-                class="absolute inset-0 bg-gradient-to-tr from-indigo-950/80 via-black/50 to-black/80"
-            >
-            </div>
-        </div>
-        <div
-            class="absolute inset-0 transition-all duration-1000 opacity-0 scale-110 project-bg"
-            id="bg-project-3"
-        >
-            <img
-                alt="Project 3 Background"
-                src="assets/img/project-3-bg.webp"
-                class="w-full h-full object-cover"
-            />
-            <div
-                class="absolute inset-0 bg-gradient-to-br from-emerald-950/80 via-black/50 to-black/80"
-            >
-            </div>
-        </div>
-        <div
-            class="absolute inset-0 transition-all duration-1000 opacity-0 scale-110 project-bg"
-            id="bg-project-4"
-        >
-            <img
-                alt="Project 4 Background"
-                src="assets/img/project-4-bg.webp"
-                class="w-full h-full object-cover"
-            />
-            <div
-                class="absolute inset-0 bg-gradient-to-br from-indigo-950/80 via-black/50 to-black/80"
-            >
-            </div>
+            {
+                categories.map((c, i) => (
+                    <button
+                        type="button"
+                        aria-current={i === 0 ? "true" : "false"}
+                        data-zone={c.id}
+                        class="project-tab shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-[11px] md:text-xs uppercase tracking-widest font-bold text-white/60 hover:text-white transition-colors aria-[current=true]:bg-white aria-[current=true]:text-black"
+                    >
+                        <span data-i18n={`cat_${c.id}`}>{c.labelEs}</span>
+                        <span class="text-[10px] opacity-60">{counts[c.id]}</span>
+                    </button>
+                ))
+            }
         </div>
     </div>
 
@@ -100,28 +385,26 @@
         </div>
     </div>
 
+    <!-- Puntos: solo los de la zona actual -->
     <div
         class="absolute z-30 flex transition-all duration-500
-           /* Móvil: Abajo y Horizontal */
-           bottom-10 left-1/2 -translate-x-1/2 flex-row gap-4
-           /* Desktop: Derecha y Vertical */
-           md:bottom-auto md:top-1/2 md:right-12 md:-translate-y-1/2 md:left-auto md:translate-x-0 md:flex-col md:gap-6"
+           bottom-24 left-1/2 -translate-x-1/2 flex-row gap-0.5
+           md:bottom-auto md:top-1/2 md:right-12 md:-translate-y-1/2 md:left-auto md:translate-x-0 md:flex-col md:gap-4"
     >
         {
-            [0, 1, 2, 3, 4, 5].map((i) => (
+            projects.map((p, i) => (
                 <button
-                    aria-label={`Go to Project ${i}`}
-                    class="group flex items-center gap-4 transition-all outline-none project-dot-btn"
-                    data-index={i + 1}
+                    type="button"
+                    aria-label={`${p.title} ${p.subtitle}`}
+                    class={`group flex items-center justify-end gap-4 transition-all outline-none project-dot-btn ${p.cat === projects[0].cat ? "" : "hidden"}`}
+                    data-cat={p.cat}
+                    data-slide={i}
                 >
-                    <span class="text-[10px] uppercase tracking-[0.3em] text-white opacity-0 md:group-hover:opacity-100 transition-opacity font-bold hidden md:block">
-                        Proyecto {i + 1}
+                    <span class="text-[10px] uppercase tracking-[0.3em] text-white opacity-0 md:group-hover:opacity-100 transition-opacity font-bold hidden md:block whitespace-nowrap">
+                        {p.subtitle}
                     </span>
-
-                    <div class="w-8 h-8 md:w-6 md:h-6 flex items-center justify-center">
-                        <div
-                            class={`w-2 h-2 rounded-full border border-white/50 dot-indicator transition-all duration-500 `}
-                        />
+                    <div class="w-5 h-8 md:w-6 md:h-6 flex items-center justify-center">
+                        <div class="w-2 h-2 rounded-full border border-white/50 dot-indicator transition-all duration-500" />
                     </div>
                 </button>
             ))
@@ -132,221 +415,53 @@
         id="horizontal-track"
         class="relative z-10 h-full flex flex-nowrap overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth"
     >
-        <article
-            class="snap-center min-w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-10"
-        >
-            <div
-                class="max-w-4xl text-center opacity-0 translate-y-10 md:translate-y-20 transition-all duration-1000"
-                data-animate-project
-            >
-                <h3
-                    class="text-5xl md:text-9xl font-black text-white mb-6 md:mb-8 tracking-tighter uppercase leading-[0.9] md:leading-[0.8]"
+        {
+            projects.map((p) => (
+                <article
+                    class="project-slide snap-center min-w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-10"
+                    data-cat={p.cat}
                 >
-                    KB <br />
-                    <span
-                        class="bg-clip-text text-transparent bg-gradient-to-r from-[#ff4d5e] to-[#E8192C]"
-                        >Slot Engine</span
+                    <div
+                        class="max-w-4xl text-center opacity-0 translate-y-10 md:translate-y-20 transition-all duration-1000"
+                        data-animate-project
                     >
-                </h3>
-                <p
-                    class="text-base md:text-2xl text-gray-400 max-w-[280px] sm:max-w-md md:max-w-xl mx-auto font-light leading-relaxed px-2 md:px-0"
-                    data-i18n="project4_description"
-                >
-                    Monitoreo automático de tus rallies de slot en tiempo real:
-                    gestiona coches, pilotos y tiempos, y consulta la
-                    clasificación al instante, todo en una sola aplicación.
-                </p>
-                <div class="mt-8 md:mt-12">
-                    <a
-                        href="https://slot-engine.jonaykb.com"
-                        target="_blank"
-                        rel="noopener"
-                        data-i18n="project4_button"
-                        class="px-8 py-3 md:px-10 md:py-4 border border-[#E8192C]/40 bg-[#E8192C]/10 backdrop-blur-md rounded-full hover:bg-[#E8192C] transition-all duration-500 text-xs md:text-sm uppercase tracking-widest font-bold inline-block"
-                    >
-                        Ver Web
-                    </a>
-                </div>
-            </div>
-        </article>
-
-        <article
-            class="snap-center min-w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-10"
-        >
-            <div
-                class="max-w-4xl text-center opacity-0 translate-y-10 md:translate-y-20 transition-all duration-1000"
-                data-animate-project
-            >
-                <h3
-                    class="text-5xl md:text-9xl font-black text-white mb-6 md:mb-8 tracking-tighter uppercase leading-[0.9] md:leading-[0.8]"
-                >
-                    Routine <br />
-                    <span
-                        class="bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-orange-500"
-                        >Fights</span
-                    >
-                </h3>
-                <p
-                    class="text-base md:text-2xl text-gray-400 max-w-[280px] sm:max-w-md md:max-w-xl mx-auto font-light leading-relaxed px-2 md:px-0"
-                    data-i18n="project0_description"
-                >
-                    Plataforma competitiva para gamificar tus rutinas diarias y
-                    convertirlas en desafíos épicos.
-                </p>
-                <div class="mt-8 md:mt-12">
-                    <a
-                        href="https://github.com/jonaykb/routine-fights"
-                        target="_blank"
-                        class="px-8 py-3 md:px-10 md:py-4 border border-white/20 bg-white/5 backdrop-blur-md rounded-full hover:bg-white hover:text-black transition-all duration-500 text-xs md:text-sm uppercase tracking-widest font-bold inline-block"
-                        data-i18n="project0_button"
-                    >
-                        Ver Repositorio
-                    </a>
-                </div>
-            </div>
-        </article>
-
-        <article
-            class="snap-center min-w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-10"
-        >
-            <div
-                class="max-w-4xl text-center opacity-0 translate-y-10 md:translate-y-20 transition-all duration-1000"
-                data-animate-project
-            >
-                <h3
-                    class="text-5xl md:text-9xl font-black text-white mb-6 md:mb-8 tracking-tighter uppercase leading-[0.9] md:leading-[0.8]"
-                >
-                    KB <br />
-                    <span
-                        class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-green-600"
-                        >MC Launcher</span
-                    >
-                </h3>
-                <p
-                    class="text-base md:text-2xl text-gray-400 max-w-[280px] sm:max-w-md md:max-w-xl mx-auto font-light leading-relaxed px-2 md:px-0"
-                    data-i18n="project5_description"
-                >
-                    Launcher de Minecraft con integración de cuenta Microsoft
-                    e instalación automática de modpacks.
-                </p>
-                <div class="mt-8 md:mt-12">
-                    <a
-                        href="https://kb-launcher.jonaykb.com"
-                        target="_blank"
-                        rel="noopener"
-                        data-i18n="project5_button"
-                        class="px-8 py-3 md:px-10 md:py-4 border border-emerald-500/40 bg-emerald-500/10 backdrop-blur-md rounded-full hover:bg-emerald-500 transition-all duration-500 text-xs md:text-sm uppercase tracking-widest font-bold inline-block"
-                    >
-                        Ver Web
-                    </a>
-                </div>
-            </div>
-        </article>
-
-        <article
-            class="snap-center min-w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-10"
-        >
-            <div
-                class="max-w-4xl text-center opacity-0 translate-y-10 md:translate-y-20 transition-all duration-1000"
-                data-animate-project
-            >
-                <h3
-                    class="text-5xl md:text-9xl font-black text-white mb-6 md:mb-8 tracking-tighter uppercase leading-[0.9] md:leading-[0.8]"
-                >
-                    Local <br />
-                    <span
-                        class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-500"
-                        >ShopSystem</span
-                    >
-                </h3>
-                <p
-                    class="text-base md:text-2xl text-gray-400 max-w-[280px] sm:max-w-md md:max-w-xl mx-auto font-light leading-relaxed px-2 md:px-0"
-                    data-i18n="project1_description"
-                >
-                    Sistema de gestión para tiendas locales con inventario,
-                    ventas y análisis integrado.
-                </p>
-                <div class="mt-8 md:mt-12">
-                    <a
-                        href="https://github.com/jonaykb/LocalShopSystemV2"
-                        target="_blank"
-                        class="px-8 py-3 md:px-10 md:py-4 border border-white/20 bg-white/5 backdrop-blur-md rounded-full hover:bg-white hover:text-black transition-all duration-500 text-xs md:text-sm uppercase tracking-widest font-bold inline-block"
-                        data-i18n="project1_button"
-                    >
-                        Ver Repositorio
-                    </a>
-                </div>
-            </div>
-        </article>
-
-        <article
-            class="snap-center min-w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-10"
-        >
-            <div
-                class="max-w-4xl text-center opacity-0 translate-y-10 md:translate-y-20 transition-all duration-1000"
-                data-animate-project
-            >
-                <h3
-                    class="text-5xl md:text-9xl font-black text-white mb-6 md:mb-8 tracking-tighter uppercase leading-[0.9] md:leading-[0.8]"
-                >
-                    KB <br />
-                    <span class="text-indigo-400"
-                        >Discord Bot</span
-                    >
-                </h3>
-                <p
-                    data-i18n="project2_description"
-                    class="text-base md:text-2xl text-gray-400 max-w-[280px] sm:max-w-md md:max-w-xl mx-auto font-light leading-relaxed px-2 md:px-0"
-                >
-                    Bot de Discord para gestionar comunidades y confirmaciones
-                    para eventos.
-                </p>
-                <div class="mt-8 md:mt-12">
-                    <a
-                        href="https://github.com/jonaykb/KB_Discord_Bot"
-                        target="_blank"
-                        data-i18n="project2_button"
-                        class="px-8 py-3 md:px-10 md:py-4 border border-indigo-500/30 bg-indigo-500/10 backdrop-blur-md rounded-full hover:bg-indigo-500 transition-all duration-500 text-xs md:text-sm uppercase tracking-widest font-bold inline-block"
-                    >
-                        Ver Repositorio
-                    </a>
-                </div>
-            </div>
-        </article>
-
-        <article
-            class="snap-center min-w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-10"
-        >
-            <div
-                class="max-w-4xl text-center opacity-0 translate-y-10 md:translate-y-20 transition-all duration-1000"
-                data-animate-project
-            >
-                <h3
-                    class="text-5xl md:text-9xl font-black text-white mb-6 md:mb-8 tracking-tighter uppercase leading-[0.9] md:leading-[0.8]"
-                >
-                    Cuidado <br />
-                    <span class="text-indigo-400"
-                        >Plantas</span
-                    >
-                </h3>
-                <p
-                    class="text-base md:text-2xl text-gray-400 max-w-[280px] sm:max-w-md md:max-w-xl mx-auto font-light leading-relaxed px-2 md:px-0"
-                    data-i18n="project3_description"
-                >
-                    Red social en Laravel para compartir cuidados de plantas.
-                </p>
-                <div class="mt-8 md:mt-12">
-                    <a
-                        href="https://github.com/jonaykb/CuidadoPlantas-JonayContreras"
-                        target="_blank"
-                        data-i18n="project3_button"
-                        class="px-8 py-3 md:px-10 md:py-4 border border-indigo-500/30 bg-indigo-500/10 backdrop-blur-md rounded-full hover:bg-indigo-500 transition-all duration-500 text-xs md:text-sm uppercase tracking-widest font-bold inline-block"
-                    >
-                        Ver Repositorio
-                    </a>
-                </div>
-            </div>
-        </article>
+                        <p class="text-[10px] md:text-xs uppercase tracking-[0.3em] text-white/50 font-bold mb-4 md:mb-6">
+                            {p.tech}
+                        </p>
+                        <h3 class="text-[2.6rem] sm:text-5xl md:text-9xl font-black text-white mb-6 md:mb-8 tracking-tighter uppercase leading-[0.9] md:leading-[0.8]">
+                            <span data-i18n={p.translateTitle ? `p_${p.id}_title` : undefined}>{p.title}</span> <br />
+                            <span class={p.accent} data-i18n={p.translateTitle ? `p_${p.id}_subtitle` : undefined}>{p.subtitle}</span>
+                        </h3>
+                        <p
+                            class="text-base md:text-2xl text-gray-300/80 max-w-[300px] sm:max-w-md md:max-w-xl mx-auto font-light leading-relaxed px-2 md:px-0"
+                            data-i18n={`p_${p.id}_desc`}
+                        >
+                            {p.descEs}
+                        </p>
+                        <div class="mt-8 md:mt-12">
+                            {p.url ? (
+                                <a
+                                    href={p.url}
+                                    target="_blank"
+                                    rel="noopener"
+                                    data-i18n={`p_${p.id}_btn`}
+                                    class={`px-8 py-3 md:px-10 md:py-4 border backdrop-blur-md rounded-full transition-all duration-500 text-xs md:text-sm uppercase tracking-widest font-bold inline-block ${p.button}`}
+                                >
+                                    {p.btnEs}
+                                </a>
+                            ) : (
+                                <span
+                                    data-i18n={`p_${p.id}_btn`}
+                                    class={`px-8 py-3 md:px-10 md:py-4 border backdrop-blur-md rounded-full text-xs md:text-sm uppercase tracking-widest font-bold inline-block cursor-default ${p.button}`}
+                                >
+                                    {p.btnEs}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                </article>
+            ))
+        }
     </div>
 </section>
 
@@ -361,10 +476,21 @@
 </style>
 
 <script>
-    // --- LÓGICA DE PROYECTOS (HORIZONTAL) ---
+    // --- LÓGICA DE PROYECTOS (HORIZONTAL, POR ZONAS) ---
     const track = document.getElementById("horizontal-track");
-    const bgs = document.querySelectorAll<HTMLElement>(".project-bg");
     const projectsSection = document.getElementById("projects");
+    const slides = Array.from(
+        document.querySelectorAll<HTMLElement>(".project-slide"),
+    );
+    const bgs = Array.from(
+        document.querySelectorAll<HTMLElement>(".project-bg"),
+    );
+    const dots = Array.from(
+        document.querySelectorAll<HTMLElement>(".project-dot-btn"),
+    );
+    const tabs = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(".project-tab"),
+    );
 
     let isScrollingActive = false;
     let sectionEntryTime = 0;
@@ -374,15 +500,12 @@
     let lastScrollTime = 0;
     let touchStartX = 0;
     let touchStartY = 0;
+    let currentZone = slides[0]?.dataset.cat ?? "";
 
     const entryObserver = new IntersectionObserver(
         (entries) => {
             entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    sectionEntryTime = Date.now();
-                } else {
-                    sectionEntryTime = 0;
-                }
+                sectionEntryTime = entry.isIntersecting ? Date.now() : 0;
             });
         },
         { threshold: 0.5 },
@@ -390,46 +513,75 @@
 
     if (projectsSection) entryObserver.observe(projectsSection);
 
+    function currentIndex() {
+        if (!track || !track.clientWidth) return 0;
+        return Math.round(track.scrollLeft / track.clientWidth);
+    }
+
+    // Carga el fondo de un proyecto solo cuando está cerca de verse
+    function loadBg(i: number) {
+        const img = bgs[i]?.querySelector<HTMLImageElement>("img[data-src]");
+        if (img && !img.getAttribute("src")) img.src = img.dataset.src!;
+    }
+
     function actualizarInterfaz() {
         if (!track) return;
 
-        const index = Math.round(track.scrollLeft / track.clientWidth);
+        const index = currentIndex();
+        const zone = slides[index]?.dataset.cat ?? currentZone;
+        const zoneSlides = slides.filter((s) => s.dataset.cat === zone);
+        const posInZone = zoneSlides.indexOf(slides[index]);
+
+        [index - 1, index, index + 1].forEach(loadBg);
+
         const projectNumber = document.getElementById("project-number");
-
         if (projectNumber)
-            projectNumber.textContent = (index + 1).toString().padStart(2, "0");
+            projectNumber.textContent = (posInZone + 1)
+                .toString()
+                .padStart(2, "0");
 
-        const dotContainers = document.querySelectorAll(".group[data-index]");
-        dotContainers.forEach((container, i) => {
+        if (zone !== currentZone) {
+            currentZone = zone;
+            tabs.forEach((t) => {
+                const on = t.dataset.zone === zone;
+                t.setAttribute("aria-current", on ? "true" : "false");
+                if (on)
+                    t.parentElement?.scrollTo({
+                        left:
+                            t.offsetLeft -
+                            (t.parentElement.clientWidth - t.offsetWidth) / 2,
+                        behavior: "smooth",
+                    });
+            });
+        }
+
+        dots.forEach((container) => {
+            container.classList.toggle("hidden", container.dataset.cat !== zone);
             const dot = container.querySelector(".dot-indicator") || container;
-            if (i === index) {
-                dot.classList.add("bg-white", "scale-150");
-                dot.classList.remove("bg-transparent", "scale-100");
-            } else {
-                dot.classList.remove("bg-white", "scale-150");
-                dot.classList.add("bg-transparent", "scale-100");
-            }
+            const on = Number(container.dataset.slide) === index;
+            dot.classList.toggle("bg-white", on);
+            dot.classList.toggle("scale-150", on);
+            dot.classList.toggle("bg-transparent", !on);
         });
 
-        const texts = document.querySelectorAll<HTMLElement>(
-            "[data-animate-project]",
-        );
-        bgs.forEach((bg, i) => {
-            const text = texts[i];
-            if (i === index) {
-                bg.style.opacity = "1";
-                bg.style.transform = "scale(1)";
-                if (text)
+        slides.forEach((slide, i) => {
+            const text = slide.querySelector<HTMLElement>(
+                "[data-animate-project]",
+            );
+            const bg = bgs[i];
+            const on = i === index;
+            if (bg) {
+                bg.style.opacity = on ? "1" : "0";
+                bg.style.transform = on ? "scale(1)" : "scale(1.1)";
+            }
+            if (text) {
+                if (on)
                     text.classList.remove(
                         "opacity-0",
                         "translate-y-10",
-                        "translate-y-20",
                         "md:translate-y-20",
                     );
-            } else {
-                bg.style.opacity = "0";
-                bg.style.transform = "scale(1.1)";
-                if (text)
+                else
                     text.classList.add(
                         "opacity-0",
                         "translate-y-10",
@@ -438,6 +590,25 @@
             }
         });
     }
+
+    function goTo(i: number) {
+        if (!track) return;
+        loadBg(i);
+        track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+    }
+
+    tabs.forEach((tab) =>
+        tab.addEventListener("click", () => {
+            const first = slides.findIndex(
+                (s) => s.dataset.cat === tab.dataset.zone,
+            );
+            if (first >= 0) goTo(first);
+        }),
+    );
+
+    dots.forEach((dot) =>
+        dot.addEventListener("click", () => goTo(Number(dot.dataset.slide))),
+    );
 
     function moveTrack(direction: number) {
         if (!track) return;
@@ -452,6 +623,7 @@
             // Avisa al scroll vertical de la página: ignora ticks un rato
             (window as any).__navLockUntil = performance.now() + LOCK_MS;
 
+            loadBg(currentIndex() + direction);
             track.scrollBy({
                 left: direction * track.clientWidth,
                 behavior: "smooth",
@@ -463,6 +635,14 @@
         }
     }
 
+    function atEdges() {
+        const maxScroll = track!.scrollWidth - track!.clientWidth;
+        return {
+            isAtStart: track!.scrollLeft <= 0,
+            isAtEnd: track!.scrollLeft >= maxScroll - 10,
+        };
+    }
+
     track?.addEventListener(
         "wheel",
         (e) => {
@@ -470,10 +650,7 @@
             if (Math.abs(e.deltaY) < 4) return;
 
             const dir = e.deltaY > 0 ? 1 : -1;
-            const isAtStart = track.scrollLeft <= 0;
-            const maxScroll = track.scrollWidth - track.clientWidth;
-            const isAtEnd = track.scrollLeft >= maxScroll - 10;
-
+            const { isAtStart, isAtEnd } = atEdges();
             const canMove = (dir > 0 && !isAtEnd) || (dir < 0 && !isAtStart);
 
             // En los extremos (y sin animación en curso) deja que suba a la página
@@ -500,15 +677,10 @@
     track?.addEventListener(
         "touchmove",
         (e) => {
-            const touchMoveX = e.touches[0].clientX;
-            const touchMoveY = e.touches[0].clientY;
-
-            const deltaX = touchStartX - touchMoveX;
-            const deltaY = touchStartY - touchMoveY;
-
-            if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                if (e.cancelable) e.preventDefault();
-            }
+            const deltaX = touchStartX - e.touches[0].clientX;
+            const deltaY = touchStartY - e.touches[0].clientY;
+            if (Math.abs(deltaX) > Math.abs(deltaY) && e.cancelable)
+                e.preventDefault();
         },
         { passive: false },
     );
@@ -516,40 +688,21 @@
     track?.addEventListener(
         "touchend",
         (e) => {
-            const touchEndX = e.changedTouches[0].clientX;
-            const deltaX = touchStartX - touchEndX;
-            const threshold = 50;
+            const deltaX = touchStartX - e.changedTouches[0].clientX;
+            const { isAtStart, isAtEnd } = atEdges();
 
-            const isAtStart = track.scrollLeft <= 0;
-            const maxScroll = track.scrollWidth - track.clientWidth;
-            const isAtEnd = track.scrollLeft >= maxScroll - 10;
-
-            if (Math.abs(deltaX) > threshold) {
-                if (deltaX > 0 && !isAtEnd) {
-                    moveTrack(1);
-                } else if (deltaX < 0 && !isAtStart) {
-                    moveTrack(-1);
-                }
+            if (Math.abs(deltaX) > 50) {
+                if (deltaX > 0 && !isAtEnd) moveTrack(1);
+                else if (deltaX < 0 && !isAtStart) moveTrack(-1);
             }
         },
         { passive: true },
     );
 
-    document.querySelectorAll(".group[data-index]").forEach((dot, i) => {
-        dot.addEventListener("click", () => {
-            track?.scrollTo({
-                left: i * track.clientWidth,
-                behavior: "smooth",
-            });
-        });
-    });
-
     let isScrolling: ReturnType<typeof setTimeout>;
     track?.addEventListener("scroll", () => {
         window.clearTimeout(isScrolling);
-        isScrolling = setTimeout(() => {
-            actualizarInterfaz();
-        }, 50);
+        isScrolling = setTimeout(actualizarInterfaz, 50);
     });
 
     actualizarInterfaz();
